@@ -30,12 +30,14 @@ export const AddContact = () => {
 
         e.preventDefault(); // Evitar que el formulario se recargue
 
+        console.log("1. Mi JSON a enviar es:", JSON.stringify(contact));
+
         const URL = `https://playground.4geeks.com/contact/agendas/${store.slug}/contacts`; // Reemplaza "tu_slug" con el slug de mi agenda Ignacio Pinto
 
         const options = {
             method: "POST", // Tengo que usar POST para crear un nuevo contacto
             headers: {
-                'content-type': 'applications/json' // Indicar que el cuerpo de la solicitud es JSON
+                'Content-Type': 'application/json' // Indicar que el cuerpo de la solicitud es JSON
             },
             body: JSON.stringify(contact) // Convertir el objeto contact a una cadena JSON  
         };
@@ -45,7 +47,7 @@ export const AddContact = () => {
 
             if(response.ok) {
                 //const data = await response.json();
-                //console.log('Contacto agregado con exito!:', data);
+                console.log('Contacto agregado con exito!:', data);
                 navigate("/");
                 // Limpiar el formulario despues de agregar el contacto
                 setContact({name: "", email: "", phone: "", address: ""});
@@ -55,7 +57,9 @@ export const AddContact = () => {
             } else if (response.status === 404){
                 alert('La agenda no existe. Debes crearla en la API primero.')
             } else {
-                console.error("Error al guardar el contacto. Codigo de estado:", response.status)
+                const errorBody = await response.json(); 
+                console.error("2. El backend rechazó la petición por esto:", errorBody);
+                alert("Revisa la consola (F12). El backend te dijo exactamente qué campo está mal.");
             }
         } catch (error) {
             console.error('Hubo un error en la peticion:', error);
@@ -87,7 +91,7 @@ return (
                             name="name"
                             value={contact.name}
                             onChange={handleChange} 
-                            placeholder="Full Name" />
+                            placeholder="Full Name" required />
                         </div>
 
                         {/* label e input para el Email */}
@@ -99,7 +103,7 @@ return (
                             name="email"
                             value={contact.email}
                             onChange={handleChange} 
-                            placeholder="Enter Email" />
+                            placeholder="Enter Email" required/>
                         </div>
 
                         {/* label e input para el phone */}
@@ -111,7 +115,7 @@ return (
                             name="phone"
                             value={contact.phone}
                             onChange={handleChange} 
-                            placeholder="Enter Phone" />
+                            placeholder="Enter Phone" required/>
                         </div>
 
 
@@ -124,7 +128,7 @@ return (
                             name="address"
                             value={contact.address}
                             onChange={handleChange} 
-                            placeholder="Enter Address" />
+                            placeholder="Enter Address" required/>
                         </div>
                         
                         {/* Botón para guardar el nuevo contacto */}

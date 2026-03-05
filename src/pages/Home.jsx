@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import useGlobalReducer from "../hooks/useGlobalReducer";
+import rigoImageUrl from "../assets/img/rigo-baby.jpg";
 
 
 export const Home = () => {
@@ -19,6 +20,16 @@ export const Home = () => {
 
 		} else if(response.status === 404) {
 			console.log('La agenda no existe aun. Intenta creando un contact primero')
+
+			// peticion POST para la crear la agenda vacia
+			const createAgendaResponse = await fetch(`https://playground.4geeks.com/contact/agendas/${store.slug}`, {
+				method: "POST"
+			});
+			if(createAgendaResponse.ok) {
+				console.log("Agenda creada con exito! Ya puedes agregar contactos.");
+			} else {
+				console.error("Hubo un problema al crear la agenda.");
+			}
 		}
 	} catch (error) {
 		console.error("Error fetching contacts:", error);
