@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useGlobalReducer from "../hooks/useGlobalReducer";
 import rigoImageUrl from "../assets/img/rigo-baby.jpg";
@@ -7,6 +7,9 @@ import rigoImageUrl from "../assets/img/rigo-baby.jpg";
 export const Home = () => {
 
   const {store, dispatch} = useGlobalReducer()
+
+  // borrar un contacto
+  const [contactIdToDelete, setContactIdToDelete] = useState(null)
 
   // Esta funcion llama a la API
 
@@ -41,6 +44,27 @@ export const Home = () => {
 		fetchContacts();
 	}, []);
 
+	// Funcion para borrar el contacto
+	const deleteContact = async () => {
+		if(!contactIdToDelete) return; // sin ID no se hace nada
+
+		const url = `https://playground.4geeks.com/contact/agendas/${store.slug}/contacts/${contactIdToDelete}`;
+
+		try {
+			const response = await fetch(url, {
+				method: 'DELETE' // metodo para borrar
+			});
+			if (response.ok) {
+				console.log('Contact borraro con exito');
+				fetchContacts();
+			} else {
+				console.error("Error al borrar el contact");
+			} 
+		} catch (error) {
+				console.error("Error en la peticion de borrado:", error);
+			}
+	};
+
 	return (
 		<div className="container mt-5">
 			<div className="d-flex justify-content-end mb-3">
@@ -72,17 +96,53 @@ export const Home = () => {
 					</div>
 				</div>
 
-				{/* Lado Derecho: botones de accion */}
-
-				<div>
-					<button className="btn btn-link text-dark"><i className="fa-solid fa-pencil"></i></button>
-					<button className="btn btn-link text-dark"><i className="fa-solid fa-trash"></i></button>
-            	</div>
-
+						<div>
+					{/* Botón de Editar: Nos llevará a una nueva ruta con el ID del contacto */}
+					<Link to={`/edit/${contact.id}`}>
+						<button className="btn btn-link text-dark"><i className="fa-solid fa-pencil"></i></button>
+					</Link>
+					
+					{/* Botón de Borrar: Guarda el ID y abre el Modal */}
+					<button 
+						className="btn btn-link text-dark" 
+						data-bs-toggle="modal" 
+						data-bs-target="#deleteModal"
+						onClick={() => setContactIdToDelete(contact.id)}
+					>
+						<i className="fa-solid fa-trash"></i>
+					</button>
+					</div>
 				</div>
 			))}
 
 			</div>
+
+			{/* 3. El Modal de Bootstrap (Oculto por defecto) */}
+				<div className="modal fade" id="deleteModal" tabIndex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+					<div className="modal-dialog">
+					<div className="modal-content">
+						<div className="modal-header">
+						<h5 className="modal-title" id="deleteModalLabel">¿Estas seguro que quieres borrar el contacto?</h5>
+						<button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+						</div>
+						<div className="modal-body">
+						Esto borrara el contacto de la lista
+						</div>
+						<div className="modal-footer">
+						<button type="button" className="btn btn-secondary" data-bs-dismiss="modal">No</button>
+						{/* Al hacer clic en Yes, llamamos a deleteContact y cerramos el modal con el atributo de Bootstrap */}
+						<button 
+							type="button" 
+							className="btn btn-primary" 
+							data-bs-dismiss="modal"
+							onClick={deleteContact}
+						>
+							Si
+						</button>
+						</div>
+					</div>
+					</div>
+				</div>
 
 		</div>
 	);

@@ -46,7 +46,7 @@ export const AddContact = () => {
             const response = await fetch(URL, options);
 
             if(response.ok) {
-                //const data = await response.json();
+                const data = await response.json();
                 console.log('Contacto agregado con exito!:', data);
                 navigate("/");
                 // Limpiar el formulario despues de agregar el contacto

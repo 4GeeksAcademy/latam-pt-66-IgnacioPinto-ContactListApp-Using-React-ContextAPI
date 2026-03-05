@@ -8,6 +8,7 @@ import {
 import { Layout } from "./pages/Layout";
 import { Home } from "./pages/Home";
 import { AddContact } from "./components/AddContact";
+import { EditContact} from "../components/EditContact";
 
 export const router = createBrowserRouter(
     createRoutesFromElements(
@@ -27,6 +28,9 @@ export const router = createBrowserRouter(
 
         {/* La ruta "/add" mostrara el formulario */}
         <Route path="/add" element={<AddContact/>}/>
+
+        {/* La ruta mostrara el formulario de edicion */}
+        <Route path="/edit/:id" element={<EditContact />} />
 
       </Route>
     )
