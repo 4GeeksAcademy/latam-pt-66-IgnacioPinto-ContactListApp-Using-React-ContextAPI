@@ -8,7 +8,7 @@ import {
 import { Layout } from "./pages/Layout";
 import { Home } from "./pages/Home";
 import { AddContact } from "./components/AddContact";
-import { EditContact} from "../components/EditContact";
+import { EditContact} from "./components/EditContact";
 
 export const router = createBrowserRouter(
     createRoutesFromElements(
